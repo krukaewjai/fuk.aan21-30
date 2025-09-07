@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฝึกอ่านคำบัญชีพื้นฐาน ป.4</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --restart-color: #28a745; /* สีปุ่มเริ่มใหม่ */
+            --light-bg: #f8f9fa;
+            --dark-text: #343a40;
+            --white: #ffffff;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-image: url('https://lh5.googleusercontent.com/d/1p28Ss160fZWFSe67QLrgHvPcZgN4bgAZ');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #slide-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 450px;
+        }
+
+        #slide-counter {
+            font-size: 1.2em;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        #slide-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #word-display {
+            font-size: 4.5em;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin: 10px 0;
+        }
+        
+        #play-sound-btn {
+            font-size: 2.5em;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--primary-color);
+            transition: transform 0.2s;
+        }
+
+        #play-sound-btn:hover {
+            transform: scale(1.1);
+        }
+
+        #reading-display {
+            font-size: 2em;
+            color: #e74c3c;
+            margin-top: 20px;
+            min-height: 40px; 
+            font-weight: bold;
+        }
+
+        .nav-button-container {
+            display: flex;
+            justify-content: center; /* เปลี่ยนเป็น center เพื่อจัดปุ่ม 3 ปุ่มให้สวยงาม */
+            gap: 15px; /* เพิ่มช่องว่างระหว่างปุ่ม */
+            align-items: center;
+            margin-top: 25px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        button {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 1.1em;
+            padding: 10px 25px;
+            border-radius: 8px;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-button {
+            background-color: var(--primary-color);
+            min-width: 120px;
+        }
+
+        .nav-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .nav-button:disabled {
+            background-color: var(--secondary-color);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        /* สไตล์สำหรับปุ่มเริ่มใหม่โดยเฉพาะ */
+        #restart-btn {
+            background-color: var(--restart-color);
+            min-width: 120px;
+        }
+
+        #restart-btn:hover {
+            background-color: #218838;
+        }
+
+        @media (max-width: 600px) {
+            #word-display {
+                font-size: 3em;
+            }
+            #reading-display {
+                font-size: 1.5em;
+            }
+            #slide-container {
+                padding: 20px;
+                min-height: 400px;
+            }
+            .nav-button-container {
+                flex-wrap: wrap; /* ทำให้ปุ่มขึ้นบรรทัดใหม่ได้ถ้าที่แคบ */
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="slide-container">
+        <h2 id="slide-counter"></h2>
+        
+        <div id="slide-content">
+            <h1 id="word-display"></h1>
+            <button id="play-sound-btn" title="กดเพื่อฟังซ้ำ">🔊</button>
+            <p id="reading-display"></p>
+        </div>
+        
+        <div class="nav-button-container">
+            <button class="nav-button" id="prev-btn">⬅️ ก่อนหน้า</button>
+            <button id="restart-btn">🔄 เริ่มใหม่</button>
+            <button class="nav-button" id="next-btn">ต่อไป ➡️</button>
+        </div>
+    </div>
+
+    <audio id="word-audio" preload="auto"></audio>
+
+    <script>
+        // --- 1. คลังข้อมูลคำศัพท์ ---
+        const wordData = [
+            { word: "กระโพ้ง", reading: "กระ-โพ้ง",  audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245573/%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B9%82%E0%B8%9E%E0%B9%89%E0%B8%87_ryggdm.mp3" },
+            { word: "กระไร", reading: "กระ-ไร", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245573/%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B9%84%E0%B8%A3_oov52m.mp3" },
+            { word: "กระวีกระวาด", reading: "กระ-วี-กระ-วาด", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245573/%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%B5%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%B2%E0%B8%94_vyxtoj.mp3" },
+            { word: "กระสับกระส่าย", reading: "กระ-สับ-กระ-ส่าย", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245573/%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B1%E0%B8%9A%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B9%88%E0%B8%B2%E0%B8%A2_gs0tpl.mp3" },
+            { word: "กระแส", reading: "กระ-แส", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245573/%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B9%81%E0%B8%AA_u4urez.mp3" },
+            { word: "กระแสพระราชดำรัส", reading: "กระ-แส-พฺระ-ราด-ชะ-ดำ-หฺรัด", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245574/%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B9%81%E0%B8%AA%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%94%E0%B8%B3%E0%B8%A3%E0%B8%B1%E0%B8%AA_e1wcy8.mp3" },
+            { word: "กระหาย", reading: "กระ-หาย", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245574/%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%AB%E0%B8%B2%E0%B8%A2_g9w89n.mp3" },
+            { word: "กริ่ง", reading: "กฺริ่ง", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245574/%E0%B8%81%E0%B8%A3%E0%B8%B4%E0%B9%88%E0%B8%87_fqzpje.mp3" },
+            { word: "กริ้ว", reading: "กฺริ้ว", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245574/%E0%B8%81%E0%B8%A3%E0%B8%B4%E0%B9%89%E0%B8%A7_hso5le.mp3" },
+            { word: "กรุงเทพมหานคร", reading: "กฺรุง-เทบ-มะ-หา-นะ-คอน", audioSrc: "https://res.cloudinary.com/dccd5zeyh/video/upload/v1757245574/%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_xhvy0c.mp3" }
+        ];
+
+        // --- 2. ดึงส่วนประกอบต่างๆ จาก HTML ---
+        const slideCounterEl = document.getElementById('slide-counter');
+        const wordDisplayEl = document.getElementById('word-display');
+        const readingDisplayEl = document.getElementById('reading-display');
+        const playSoundBtn = document.getElementById('play-sound-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn'); // ดึงปุ่มเริ่มใหม่
+        const wordAudio = document.getElementById('word-audio');
+
+        // --- 3. ตัวแปรควบคุมสไลด์ ---
+        let currentSlideIndex = 0;
+
+        // --- 4. ฟังก์ชันหลักในการแสดงผลสไลด์ ---
+        function showSlide(index) {
+            const slideData = wordData[index];
+            slideCounterEl.textContent = `ข้อ ${index + 1} / ${wordData.length}`;
+            wordDisplayEl.textContent = slideData.word;
+            readingDisplayEl.textContent = `คำอ่าน: ${slideData.reading}`;
+            wordAudio.src = slideData.audioSrc;
+            
+            setTimeout(() => {
+                wordAudio.play().catch(error => {
+                    console.log("การเล่นเสียงอัตโนมัติถูกบล็อกโดยเบราว์เซอร์:", error);
+                });
+            }, 200);
+
+            prevBtn.disabled = (index === 0);
+            nextBtn.disabled = (index === wordData.length - 1);
+        }
+
+        // --- 5. การทำงานของปุ่มต่างๆ ---
+        playSoundBtn.addEventListener('click', () => {
+            wordAudio.play();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlideIndex < wordData.length - 1) {
+                currentSlideIndex++;
+                showSlide(currentSlideIndex);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                showSlide(currentSlideIndex);
+            }
+        });
+        
+        // เพิ่มการทำงานให้ปุ่มเริ่มใหม่
+        restartBtn.addEventListener('click', () => {
+            currentSlideIndex = 0; // กลับไปที่สไลด์แรก
+            showSlide(currentSlideIndex); // แสดงผลสไลด์แรก
+        });
+
+        // --- 6. แสดงสไลด์แรกเมื่อเปิดหน้า ---
+        showSlide(currentSlideIndex);
+
+    </script>
+</body>
+</html>
